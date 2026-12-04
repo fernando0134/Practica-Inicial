@@ -1,0 +1,12 @@
+# Variables de entorno reales (no subir secretos a Git)
+.env
+
+# Dependencias y builds
+node_modules/
+vendor/
+dist/
+
+# Logs y sistema
+*.log
+.DS_Store
+Thumbs.db
