@@ -1,6 +1,8 @@
+// backend-node/src/models/Task.js
 import { DataTypes } from 'sequelize';
 import sequelize from '../config/database.js';
 
+//creacion de la tabla tareas con sus respectivos campos y sus tipos de datos
 const Task = sequelize.define(
   'Task',
   {

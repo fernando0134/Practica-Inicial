@@ -1,9 +1,13 @@
+// userController.js
 import bcrypt from 'bcryptjs';
 import { Op } from 'sequelize';
 import { User } from '../models/index.js';
 
+//constante para verificar los roles de usuario
 const VALID_ROLES = ['admin', 'empleado'];
 
+
+//funcion para obtener todos los usuarios y filtrar por el rol
 export async function getUsers(req, res) {
   try {
     const where = {};
@@ -22,6 +26,8 @@ export async function getUsers(req, res) {
   }
 }
 
+
+//funcion para obtener al usuario por su id
 export async function getUserById(req, res) {
   try {
     const user = await User.findByPk(req.params.id);
@@ -34,6 +40,7 @@ export async function getUserById(req, res) {
   }
 }
 
+//funcion para la creacion de un usuario
 export async function createUser(req, res) {
   try {
     const { name, email, password, role = 'empleado' } = req.body;
@@ -68,6 +75,7 @@ export async function createUser(req, res) {
   }
 }
 
+//funcion para la actulizacion de los usuarios
 export async function updateUser(req, res) {
   try {
     const user = await User.findByPk(req.params.id);
@@ -109,6 +117,7 @@ export async function updateUser(req, res) {
   }
 }
 
+//funcion para eliminar el registro de un usuario 
 export async function deleteUser(req, res) {
   try {
     const targetId = Number(req.params.id);

@@ -1,5 +1,5 @@
 <template>
-  <v-container fluid class="auth-bg fill-height d-flex align-center justify-center pa-4">
+  <v-container fluid class="bg-indigo-lighten-5 fill-height d-flex align-center justify-center pa-4">
     <v-card width="440" class="pa-6 pa-sm-8" elevation="10" :border="false">
       <div class="text-center mb-6">
         <v-avatar color="primary" variant="tonal" size="56" rounded="xl" class="mb-3">
@@ -93,9 +93,3 @@ async function handleLogin() {
   }
 }
 </script>
-
-<style scoped>
-.auth-bg {
-  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 50%, #e0f2fe 100%);
-}
-</style>

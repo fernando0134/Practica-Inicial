@@ -64,7 +64,8 @@
           prepend-inner-icon="mdi-magnify"
           hide-details
           clearable
-          style="min-width: 260px; max-width: 360px"
+          min-width="260"
+          max-width="360"
         />
 
         <v-chip-group v-model="roleFilter" mandatory color="primary">
@@ -98,70 +99,75 @@
     <!-- Grid de Tarjetas de Usuarios -->
     <v-row v-else>
       <v-col v-for="user in filteredUsers" :key="user.id" cols="12" sm="6" lg="4">
-        <v-card
-          class="pa-5 d-flex flex-column h-100 item-card"
-          :style="{
-            borderTop: `4px solid ${user.role === 'admin' ? '#4F46E5' : '#0D9488'}`,
-          }"
-        >
-          <div class="d-flex align-center justify-space-between mb-4">
-            <v-chip
-              :color="user.role === 'admin' ? 'primary' : 'teal'"
-              :prepend-icon="user.role === 'admin' ? 'mdi-shield-crown-outline' : 'mdi-account-outline'"
-              size="small"
-              variant="tonal"
-            >
-              {{ user.role }}
-            </v-chip>
-            <span class="text-caption text-medium-emphasis font-weight-medium">#{{ user.id }}</span>
-          </div>
+        <v-hover v-slot="{ isHovering, props }">
+          <v-card
+            v-bind="props"
+            class="pa-5 d-flex flex-column h-100"
+            :elevation="isHovering ? 6 : 1"
+            border="t-lg"
+            :style="{
+              borderTopColor: user.role === 'admin' ? '#4F46E5' : '#0D9488',
+            }"
+          >
+            <div class="d-flex align-center justify-space-between mb-4">
+              <v-chip
+                :color="user.role === 'admin' ? 'primary' : 'teal'"
+                :prepend-icon="user.role === 'admin' ? 'mdi-shield-crown-outline' : 'mdi-account-outline'"
+                size="small"
+                variant="tonal"
+              >
+                {{ user.role }}
+              </v-chip>
+              <span class="text-caption text-medium-emphasis font-weight-medium">#{{ user.id }}</span>
+            </div>
 
-          <div class="d-flex align-center ga-3 mb-4 flex-grow-1">
-            <v-avatar
-              :color="user.role === 'admin' ? 'primary' : 'teal'"
-              variant="tonal"
-              size="48"
-              rounded="xl"
-            >
-              <span class="text-subtitle-2 font-weight-bold">
-                {{ user.name?.slice(0, 2).toUpperCase() }}
-              </span>
-            </v-avatar>
-            <div class="overflow-hidden">
-              <div class="text-subtitle-1 font-weight-bold text-grey-darken-4 text-truncate">
-                {{ user.name }}
-              </div>
-              <div class="text-body-2 text-medium-emphasis text-truncate">
-                {{ user.email }}
+            <div class="d-flex align-center ga-3 mb-4 flex-grow-1">
+              <v-avatar
+                :color="user.role === 'admin' ? 'primary' : 'teal'"
+                variant="tonal"
+                size="48"
+                rounded="xl"
+              >
+                <span class="text-subtitle-2 font-weight-bold">
+                  {{ user.name?.slice(0, 2).toUpperCase() }}
+                </span>
+              </v-avatar>
+              <div class="overflow-hidden">
+                <div class="text-subtitle-1 font-weight-bold text-grey-darken-4 text-truncate">
+                  {{ user.name }}
+                </div>
+                <div class="text-body-2 text-medium-emphasis text-truncate">
+                  {{ user.email }}
+                </div>
               </div>
             </div>
-          </div>
 
-          <v-divider class="mb-3" />
+            <v-divider class="mb-3" />
 
-          <div class="d-flex ga-2">
-            <v-btn
-              color="primary"
-              variant="tonal"
-              size="small"
-              prepend-icon="mdi-pencil-outline"
-              class="flex-grow-1"
-              @click="openEdit(user)"
-            >
-              Editar
-            </v-btn>
-            <v-btn
-              color="error"
-              variant="tonal"
-              size="small"
-              prepend-icon="mdi-delete-outline"
-              class="flex-grow-1"
-              @click="confirmDelete(user)"
-            >
-              Eliminar
-            </v-btn>
-          </div>
-        </v-card>
+            <div class="d-flex ga-2">
+              <v-btn
+                color="primary"
+                variant="tonal"
+                size="small"
+                prepend-icon="mdi-pencil-outline"
+                class="flex-grow-1"
+                @click="openEdit(user)"
+              >
+                Editar
+              </v-btn>
+              <v-btn
+                color="error"
+                variant="tonal"
+                size="small"
+                prepend-icon="mdi-delete-outline"
+                class="flex-grow-1"
+                @click="confirmDelete(user)"
+              >
+                Eliminar
+              </v-btn>
+            </div>
+          </v-card>
+        </v-hover>
       </v-col>
     </v-row>
 
@@ -346,13 +352,3 @@ async function removeUser() {
 
 onMounted(fetchUsers);
 </script>
-
-<style scoped>
-.item-card {
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.item-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
-}
-</style>

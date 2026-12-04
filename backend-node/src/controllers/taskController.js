@@ -1,12 +1,16 @@
+// taskController.js
 import { Task, User } from '../models/index.js';
 
+//Variables para los estados de las tareas
 const VALID_STATUSES = ['pendiente', 'en_progreso', 'completada', 'cancelado'];
 
+//Constante para saber quien creo y a quien le asignoo la tarea correspondiente
 const TASK_INCLUDES = [
   { model: User, as: 'assignee', attributes: ['id', 'name', 'email', 'role'] },
   { model: User, as: 'creator', attributes: ['id', 'name', 'email', 'role'] },
 ];
 
+//Funcion para validar que se le asigno la tarea a un empleado y que exista dicho usuario
 async function validateEmployeeAssignee(assignedTo) {
   const assignee = await User.findByPk(assignedTo);
   if (!assignee) {
@@ -18,6 +22,7 @@ async function validateEmployeeAssignee(assignedTo) {
   return { assignee };
 }
 
+//funcion para obtener todas las tareas en caso de ser admin o mostrar solas las tareas asignadas al empleado
 export async function getTasks(req, res) {
   try {
     const where = req.user.role === 'admin' ? {} : { assignedTo: req.user.id };
@@ -34,6 +39,7 @@ export async function getTasks(req, res) {
   }
 }
 
+//Funcion para obtener el id de la tarea y verificar a que empleado pertenece
 export async function getTaskById(req, res) {
   try {
     const task = await Task.findByPk(req.params.id, { include: TASK_INCLUDES });
@@ -51,6 +57,7 @@ export async function getTaskById(req, res) {
   }
 }
 
+//funcion para crear una tarea y registrarla a un empleado
 export async function createTask(req, res) {
   try {
     const { title, description, assignedTo, status = 'pendiente' } = req.body;
@@ -82,6 +89,7 @@ export async function createTask(req, res) {
   }
 }
 
+//funcion para actualizar la tarea y verificacion de que el empleado solo pueda actualizar su propia tarea
 export async function updateTask(req, res) {
   try {
     const task = await Task.findByPk(req.params.id);
@@ -123,6 +131,7 @@ export async function updateTask(req, res) {
   }
 }
 
+//funcion para eliminar la tarea
 export async function deleteTask(req, res) {
   try {
     const task = await Task.findByPk(req.params.id);

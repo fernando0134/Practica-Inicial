@@ -1,6 +1,10 @@
+// migrations/20261204000002-create-tasks.cjs
 'use strict';
 
+//** @type {import('sequelize-cli').Migration} */
 /** @type {import('sequelize-cli').Migration} */
+
+//Creacion de la tala tareas con sus respectivos campos y sus tipos de datos
 module.exports = {
   async up(queryInterface, Sequelize) {
     const tables = await queryInterface.showAllTables();

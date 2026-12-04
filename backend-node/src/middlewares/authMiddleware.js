@@ -1,14 +1,20 @@
+// authMiddleware.js
 import jwt from 'jsonwebtoken';
 
+//Se define una funcion para guardar la clave secreta
 const getJwtSecret = () => process.env.JWT_SECRET || 'super_secreto_jwt_practica';
 
+//Middleware para verificar el token JWT
 export function verifyToken(req, res, next) {
+  //Se obtiene el token del encabezado de autorización
   const authHeader = req.headers.authorization;
 
+  //En caso que no hayan token
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ message: 'Token no proporcionado' });
   }
 
+  //Se obtiene el token
   const token = authHeader.split(' ')[1];
 
   try {
@@ -20,6 +26,7 @@ export function verifyToken(req, res, next) {
   }
 }
 
+//Verificacion del rol del usuario para acceder a ciertas rutas
 export function requireRole(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {

@@ -1,6 +1,8 @@
+// backend-node/src/models/User.js
 import { DataTypes } from 'sequelize';
 import sequelize from '../config/database.js';
 
+//creacion de la tabla usuarios con sus respectivos campos y sus tipos de datos
 const User = sequelize.define(
   'User',
   {

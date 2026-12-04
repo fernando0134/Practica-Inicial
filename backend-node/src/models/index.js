@@ -1,3 +1,4 @@
+// backend-node/src/models/index.js
 import sequelize from '../config/database.js';
 import User from './User.js';
 import Task from './Task.js';

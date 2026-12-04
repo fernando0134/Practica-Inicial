@@ -1,6 +1,8 @@
+// database.js
 import 'dotenv/config';
 import { Sequelize } from 'sequelize';
 
+//Conexion a la base de datos
 const sequelize = new Sequelize(
   process.env.DB_NAME || 'practica_db',
   process.env.DB_USER || 'admin_db',

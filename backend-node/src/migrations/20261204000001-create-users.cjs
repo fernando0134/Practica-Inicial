@@ -1,6 +1,10 @@
+// migrations/20261204000001-create-users.cjs
 'use strict';
 
+//** @type {import('sequelize-cli').Migration} */
 /** @type {import('sequelize-cli').Migration} */
+
+//Creacion de la tabla de los usuarios con sus campos y sus tipos de datos
 module.exports = {
   async up(queryInterface, Sequelize) {
     const tables = await queryInterface.showAllTables();

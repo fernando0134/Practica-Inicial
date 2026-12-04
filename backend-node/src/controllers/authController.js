@@ -1,7 +1,9 @@
+// authController.js
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/index.js';
 
+//constante para obtener la clave secreta
 const getJwtSecret = () => process.env.JWT_SECRET || 'super_secreto_jwt_practica';
 
 function signToken(user) {
@@ -12,6 +14,8 @@ function signToken(user) {
   );
 }
 
+
+//Funcion para creacion de un usuario
 export async function register(req, res) {
   try {
     const { name, email, password } = req.body;
@@ -46,6 +50,7 @@ export async function register(req, res) {
   }
 }
 
+//Funcion de inicio de sesion
 export async function login(req, res) {
   try {
     const { email, password } = req.body;
@@ -71,6 +76,7 @@ export async function login(req, res) {
   }
 }
 
+//funcion para verificar el usuario y dirigirlo a la ruta correspondiente
 export async function me(req, res) {
   try {
     const user = await User.findByPk(req.user.id);

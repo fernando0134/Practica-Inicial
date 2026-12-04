@@ -105,7 +105,8 @@
           prepend-inner-icon="mdi-magnify"
           hide-details
           clearable
-          style="min-width: 260px; max-width: 360px"
+          min-width="260"
+          max-width="360"
         />
 
         <v-chip-group v-model="statusFilter" mandatory color="primary">
@@ -145,121 +146,130 @@
     <!-- Grid de Tarjetas (Admin y Empleado) -->
     <v-row v-else>
       <v-col v-for="task in filteredTasks" :key="task.id" cols="12" md="6" lg="4">
-        <v-card
-          class="pa-5 d-flex flex-column h-100 item-card"
-          :style="{ borderTop: `4px solid ${statusMeta(task.status).hex}` }"
-        >
-          <div class="d-flex align-center justify-space-between mb-3">
-            <div class="status-pill" :class="`status-pill--${task.status}`">
-              <span class="status-dot" />
-              <v-icon :icon="statusMeta(task.status).icon" size="15" />
-              <span>{{ statusMeta(task.status).label }}</span>
+        <v-hover v-slot="{ isHovering, props }">
+          <v-card
+            v-bind="props"
+            class="pa-5 d-flex flex-column h-100"
+            :elevation="isHovering ? 6 : 1"
+            border="t-lg"
+            :style="{ borderTopColor: statusMeta(task.status).hex }"
+          >
+            <div class="d-flex align-center justify-space-between mb-3">
+              <v-chip
+                :color="statusMeta(task.status).color"
+                :prepend-icon="statusMeta(task.status).icon"
+                variant="tonal"
+                size="small"
+                class="font-weight-semibold"
+              >
+                {{ statusMeta(task.status).label }}
+              </v-chip>
+              <span class="text-caption text-medium-emphasis font-weight-medium">#{{ task.id }}</span>
             </div>
-            <span class="text-caption text-medium-emphasis font-weight-medium">#{{ task.id }}</span>
-          </div>
 
-          <h3 class="text-subtitle-1 font-weight-bold text-grey-darken-4 mb-2">
-            {{ task.title }}
-          </h3>
+            <h3 class="text-subtitle-1 font-weight-bold text-grey-darken-4 mb-2">
+              {{ task.title }}
+            </h3>
 
-          <p class="text-body-2 text-medium-emphasis flex-grow-1 mb-4">
-            {{ task.description || 'Sin descripcion adicional.' }}
-          </p>
+            <p class="text-body-2 text-medium-emphasis flex-grow-1 mb-4">
+              {{ task.description || 'Sin descripcion adicional.' }}
+            </p>
 
-          <!-- Barra segmentada de estado -->
-          <div class="mb-4">
-            <div class="d-flex justify-space-between text-caption text-medium-emphasis mb-1">
-              <span>Estado de avance</span>
-              <span class="font-weight-bold" :style="{ color: statusMeta(task.status).hex }">
-                {{
-                  task.status === 'cancelado'
-                    ? 'Cancelada'
-                    : `${statusMeta(task.status).step}/3 · ${statusMeta(task.status).percent}%`
-                }}
-              </span>
-            </div>
-            <div class="d-flex ga-1">
-              <button
-                v-for="step in progressSteps"
-                :key="step.value"
-                type="button"
-                class="step-segment"
-                :class="{ 'step-segment--readonly': isAdmin }"
-                :style="{
-                  backgroundColor:
+            <!-- Barra segmentada de estado -->
+            <div class="mb-4">
+              <div class="d-flex justify-space-between text-caption text-medium-emphasis mb-1">
+                <span>Estado de avance</span>
+                <span class="font-weight-bold" :style="{ color: statusMeta(task.status).hex }">
+                  {{
                     task.status === 'cancelado'
-                      ? '#EF4444'
-                      : statusMeta(task.status).step >= step.step
-                        ? statusMeta(task.status).hex
-                        : '#E2E8F0',
-                }"
-                :title="isAdmin ? step.title : `Cambiar a ${step.title}`"
-                @click="!isAdmin && updateEmployeeStatus(task, step.value)"
-              />
-            </div>
-          </div>
-
-          <!-- Responsable / Creador -->
-          <div class="d-flex align-center justify-space-between text-caption text-medium-emphasis mb-3">
-            <div v-if="isAdmin" class="d-flex align-center ga-2">
-              <v-avatar color="teal" variant="tonal" size="24">
-                <span class="text-caption font-weight-bold">
-                  {{ task.assignee?.name?.slice(0, 2).toUpperCase() || '?' }}
+                      ? 'Cancelada'
+                      : `${statusMeta(task.status).step}/3 · ${statusMeta(task.status).percent}%`
+                  }}
                 </span>
-              </v-avatar>
-              <span class="font-weight-medium text-grey-darken-2">
-                {{ task.assignee?.name || 'Sin asignar' }}
-              </span>
+              </div>
+              <div class="d-flex ga-1">
+                <v-sheet
+                  v-for="step in progressSteps"
+                  :key="step.value"
+                  rounded="pill"
+                  height="8"
+                  class="flex-grow-1"
+                  :class="isAdmin ? 'cursor-default' : 'cursor-pointer'"
+                  :color="
+                    task.status === 'cancelado'
+                      ? 'error'
+                      : statusMeta(task.status).step >= step.step
+                        ? statusMeta(task.status).color
+                        : 'grey-lighten-2'
+                  "
+                  :title="isAdmin ? step.title : `Cambiar a ${step.title}`"
+                  @click="!isAdmin && updateEmployeeStatus(task, step.value)"
+                />
+              </div>
             </div>
-            <div v-else class="d-flex align-center ga-1">
-              <v-icon icon="mdi-account-tie-outline" size="16" />
-              <span>De: {{ task.creator?.name || 'Admin' }}</span>
+
+            <!-- Responsable / Creador -->
+            <div class="d-flex align-center justify-space-between text-caption text-medium-emphasis mb-3">
+              <div v-if="isAdmin" class="d-flex align-center ga-2">
+                <v-avatar color="teal" variant="tonal" size="24">
+                  <span class="text-caption font-weight-bold">
+                    {{ task.assignee?.name?.slice(0, 2).toUpperCase() || '?' }}
+                  </span>
+                </v-avatar>
+                <span class="font-weight-medium text-grey-darken-2">
+                  {{ task.assignee?.name || 'Sin asignar' }}
+                </span>
+              </div>
+              <div v-else class="d-flex align-center ga-1">
+                <v-icon icon="mdi-account-tie-outline" size="16" />
+                <span>De: {{ task.creator?.name || 'Admin' }}</span>
+              </div>
+              <span>{{ formatDate(task.createdAt) }}</span>
             </div>
-            <span>{{ formatDate(task.createdAt) }}</span>
-          </div>
 
-          <v-divider class="mb-3" />
+            <v-divider class="mb-3" />
 
-          <!-- Acciones Admin -->
-          <div v-if="isAdmin" class="d-flex ga-2">
-            <v-btn
-              color="primary"
-              variant="tonal"
-              size="small"
-              prepend-icon="mdi-pencil-outline"
-              class="flex-grow-1"
-              @click="openEdit(task)"
-            >
-              Editar
-            </v-btn>
-            <v-btn
-              color="error"
-              variant="tonal"
-              size="small"
-              prepend-icon="mdi-delete-outline"
-              class="flex-grow-1"
-              @click="confirmDelete(task)"
-            >
-              Eliminar
-            </v-btn>
-          </div>
+            <!-- Acciones Admin -->
+            <div v-if="isAdmin" class="d-flex ga-2">
+              <v-btn
+                color="primary"
+                variant="tonal"
+                size="small"
+                prepend-icon="mdi-pencil-outline"
+                class="flex-grow-1"
+                @click="openEdit(task)"
+              >
+                Editar
+              </v-btn>
+              <v-btn
+                color="error"
+                variant="tonal"
+                size="small"
+                prepend-icon="mdi-delete-outline"
+                class="flex-grow-1"
+                @click="confirmDelete(task)"
+              >
+                Eliminar
+              </v-btn>
+            </div>
 
-          <!-- Acciones rapidas Empleado -->
-          <div v-else class="d-flex flex-wrap ga-1">
-            <v-btn
-              v-for="opt in statusItems"
-              :key="opt.value"
-              size="x-small"
-              :color="task.status === opt.value ? opt.color : 'grey-darken-1'"
-              :variant="task.status === opt.value ? 'flat' : 'tonal'"
-              class="flex-grow-1"
-              :prepend-icon="opt.icon"
-              @click="updateEmployeeStatus(task, opt.value)"
-            >
-              {{ opt.shortTitle }}
-            </v-btn>
-          </div>
-        </v-card>
+            <!-- Acciones rapidas Empleado -->
+            <div v-else class="d-flex flex-wrap ga-1">
+              <v-btn
+                v-for="opt in statusItems"
+                :key="opt.value"
+                size="x-small"
+                :color="task.status === opt.value ? opt.color : 'grey-darken-1'"
+                :variant="task.status === opt.value ? 'flat' : 'tonal'"
+                class="flex-grow-1"
+                :prepend-icon="opt.icon"
+                @click="updateEmployeeStatus(task, opt.value)"
+              >
+                {{ opt.shortTitle }}
+              </v-btn>
+            </div>
+          </v-card>
+        </v-hover>
       </v-col>
     </v-row>
 
@@ -293,7 +303,7 @@
           <v-row dense>
             <v-col v-for="opt in statusItems" :key="opt.value" cols="6" sm="3">
               <v-card
-                class="pa-3 text-center cursor-pointer status-option"
+                class="pa-3 text-center cursor-pointer"
                 :variant="form.status === opt.value ? 'tonal' : 'outlined'"
                 :color="form.status === opt.value ? opt.color : 'grey-lighten-1'"
                 rounded="lg"
@@ -424,15 +434,15 @@ const form = reactive({
 const snackbar = reactive({ show: false, text: '', color: 'success' });
 
 const filteredTasks = computed(() => {
-  const q = search.value?.toLowerCase().trim() || '';
-  return tasks.value.filter((t) => {
-    const matchesStatus = statusFilter.value === 'todas' || t.status === statusFilter.value;
+  const buscar = search.value?.toLowerCase().trim() || '';
+  return tasks.value.filter((tarea) => {
+    const matchesStatus = statusFilter.value === 'todas' || tarea.status === statusFilter.value;
     if (!matchesStatus) return false;
-    if (!q) return true;
+    if (!buscar) return true;
     return (
-      t.title?.toLowerCase().includes(q) ||
-      t.description?.toLowerCase().includes(q) ||
-      t.assignee?.name?.toLowerCase().includes(q)
+      tarea.title?.toLowerCase().includes(buscar) ||
+      tarea.description?.toLowerCase().includes(buscar) ||
+      tarea.assignee?.name?.toLowerCase().includes(buscar)
     );
   });
 });
@@ -568,75 +578,3 @@ onMounted(async () => {
   await Promise.all([fetchTasks(), fetchEmployees()]);
 });
 </script>
-
-<style scoped>
-.item-card {
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.item-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
-}
-
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: currentColor;
-}
-
-.status-pill--pendiente {
-  background-color: #f1f5f9;
-  color: #475569;
-}
-
-.status-pill--en_progreso {
-  background-color: #fef3c7;
-  color: #b45309;
-}
-
-.status-pill--completada {
-  background-color: #d1fae5;
-  color: #047857;
-}
-
-.status-pill--cancelado {
-  background-color: #fee2e2;
-  color: #b91c1c;
-}
-
-.step-segment {
-  flex: 1;
-  height: 7px;
-  border-radius: 999px;
-  border: none;
-  cursor: pointer;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-.step-segment:hover {
-  opacity: 0.85;
-  transform: scaleY(1.25);
-}
-.step-segment--readonly {
-  cursor: default;
-}
-.step-segment--readonly:hover {
-  opacity: 1;
-  transform: none;
-}
-
-.status-option {
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-</style>

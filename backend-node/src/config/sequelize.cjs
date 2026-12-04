@@ -1,5 +1,7 @@
+// sequelize.cjs
 require('dotenv/config');
 
+//Configuracion para la base de datos
 const dbConfig = {
   username: process.env.DB_USER || 'admin_db',
   password: process.env.DB_PASSWORD || 'secret_password_123',

@@ -25,7 +25,8 @@
           prepend-inner-icon="mdi-magnify"
           hide-details
           clearable
-          style="min-width: 260px; max-width: 360px"
+          min-width="260"
+          max-width="360"
         />
 
         <v-chip-group v-model="statusFilter" mandatory color="primary">
@@ -63,69 +64,74 @@
     <!-- Grid de Tarjetas de Categorias -->
     <v-row v-else>
       <v-col v-for="cat in filteredCategories" :key="cat.id" cols="12" sm="6" lg="4">
-        <v-card
-          class="pa-5 d-flex flex-column h-100 item-card"
-          :style="{ borderTop: `4px solid ${cat.color || '#4F46E5'}` }"
-        >
-          <div class="d-flex align-center justify-space-between mb-3">
-            <v-chip
-              :color="cat.is_active ? 'success' : 'grey'"
-              :prepend-icon="cat.is_active ? 'mdi-check-circle-outline' : 'mdi-minus-circle-outline'"
-              size="small"
-              variant="tonal"
-            >
-              {{ cat.is_active ? 'Activa' : 'Inactiva' }}
-            </v-chip>
-            <span class="text-caption text-medium-emphasis font-weight-medium">#{{ cat.id }}</span>
-          </div>
-
-          <div class="d-flex align-center ga-2 mb-2">
-            <span
-              class="rounded-circle d-inline-block flex-shrink-0"
-              :style="{ width: '12px', height: '12px', backgroundColor: cat.color || '#4F46E5' }"
-            />
-            <h3 class="text-subtitle-1 font-weight-bold text-grey-darken-4 text-truncate">
-              {{ cat.name }}
-            </h3>
-          </div>
-
-          <p class="text-body-2 text-medium-emphasis flex-grow-1 mb-4">
-            {{ cat.description || 'Sin descripcion adicional.' }}
-          </p>
-
-          <div class="d-flex align-center justify-space-between mb-3">
-            <span class="text-caption text-medium-emphasis">Color asignado</span>
-            <v-chip :color="cat.color" size="x-small" variant="flat">
-              {{ cat.color }}
-            </v-chip>
-          </div>
-
-          <template v-if="isAdmin">
-            <v-divider class="mb-3" />
-            <div class="d-flex ga-2">
-              <v-btn
-                color="primary"
-                variant="tonal"
+        <v-hover v-slot="{ isHovering, props }">
+          <v-card
+            v-bind="props"
+            class="pa-5 d-flex flex-column h-100"
+            :elevation="isHovering ? 6 : 1"
+            border="t-lg"
+            :style="{ borderTopColor: cat.color || '#4F46E5' }"
+          >
+            <div class="d-flex align-center justify-space-between mb-3">
+              <v-chip
+                :color="cat.is_active ? 'success' : 'grey'"
+                :prepend-icon="cat.is_active ? 'mdi-check-circle-outline' : 'mdi-minus-circle-outline'"
                 size="small"
-                prepend-icon="mdi-pencil-outline"
-                class="flex-grow-1"
-                @click="openEdit(cat)"
-              >
-                Editar
-              </v-btn>
-              <v-btn
-                color="error"
                 variant="tonal"
-                size="small"
-                prepend-icon="mdi-delete-outline"
-                class="flex-grow-1"
-                @click="confirmDelete(cat)"
               >
-                Eliminar
-              </v-btn>
+                {{ cat.is_active ? 'Activa' : 'Inactiva' }}
+              </v-chip>
+              <span class="text-caption text-medium-emphasis font-weight-medium">#{{ cat.id }}</span>
             </div>
-          </template>
-        </v-card>
+
+            <div class="d-flex align-center ga-2 mb-2">
+              <span
+                class="rounded-circle d-inline-block flex-shrink-0"
+                :style="{ width: '12px', height: '12px', backgroundColor: cat.color || '#4F46E5' }"
+              />
+              <h3 class="text-subtitle-1 font-weight-bold text-grey-darken-4 text-truncate">
+                {{ cat.name }}
+              </h3>
+            </div>
+
+            <p class="text-body-2 text-medium-emphasis flex-grow-1 mb-4">
+              {{ cat.description || 'Sin descripcion adicional.' }}
+            </p>
+
+            <div class="d-flex align-center justify-space-between mb-3">
+              <span class="text-caption text-medium-emphasis">Color asignado</span>
+              <v-chip :color="cat.color" size="x-small" variant="flat">
+                {{ cat.color }}
+              </v-chip>
+            </div>
+
+            <template v-if="isAdmin">
+              <v-divider class="mb-3" />
+              <div class="d-flex ga-2">
+                <v-btn
+                  color="primary"
+                  variant="tonal"
+                  size="small"
+                  prepend-icon="mdi-pencil-outline"
+                  class="flex-grow-1"
+                  @click="openEdit(cat)"
+                >
+                  Editar
+                </v-btn>
+                <v-btn
+                  color="error"
+                  variant="tonal"
+                  size="small"
+                  prepend-icon="mdi-delete-outline"
+                  class="flex-grow-1"
+                  @click="confirmDelete(cat)"
+                >
+                  Eliminar
+                </v-btn>
+              </div>
+            </template>
+          </v-card>
+        </v-hover>
       </v-col>
     </v-row>
 
@@ -326,13 +332,3 @@ async function removeCategory() {
 
 onMounted(fetchCategories);
 </script>
-
-<style scoped>
-.item-card {
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.item-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
-}
-</style>

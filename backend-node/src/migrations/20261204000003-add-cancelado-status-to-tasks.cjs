@@ -1,6 +1,10 @@
+// migrations/20261204000003-add-cancelado-status-to-tasks.cjs
 'use strict';
 
+//** @type {import('sequelize-cli').Migration} */
 /** @type {import('sequelize-cli').Migration} */
+
+//funcion para agregar el estado cancelado a la tabla tareas
 module.exports = {
   async up(queryInterface) {
     await queryInterface.sequelize.query(
